@@ -1,5 +1,5 @@
 /**
- * Compare tool ΓÇö diffs two archived snapshots using Wayback Changes.
+ * Compare tool — diffs two archived snapshots using Wayback Changes.
  * Fetches raw content of both snapshots and provides a visual diff URL.
  */
 
@@ -9,6 +9,7 @@ import { HttpError } from "../utils/http.ts";
 import {
     HttpUrl,
     Timestamp,
+    capContent,
     formatTimestamp,
 } from "../utils/validation.ts";
 import type { ToolContext } from "./context.ts";
@@ -57,7 +58,8 @@ export async function compareSnapshots(
     try {
         // If both timestamps provided, fetch both snapshots directly.
         // Both values have been validated against the Timestamp schema
-        // (14 digits) so they can be safely interpolated into the URL path.
+        // (14 digits) so they can be safely interpolated into the URL path
+        // without enabling path-segment injection.
         if (timestampA !== undefined && timestampB !== undefined) {
             const snapshotAUrl = `https://web.archive.org/web/${timestampA}id_/${url}`;
             const snapshotBUrl = `https://web.archive.org/web/${timestampB}id_/${url}`;
@@ -86,8 +88,8 @@ export async function compareSnapshots(
                     url: snapshotBUrl,
                 },
                 changesUrl: `https://web.archive.org/web/changes/${encodeURIComponent(url)}`,
-                contentA,
-                contentB,
+                contentA: capContent(contentA),
+                contentB: capContent(contentB),
             };
         }
 

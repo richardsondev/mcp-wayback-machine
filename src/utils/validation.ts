@@ -23,6 +23,23 @@ export const HttpUrl = z
     );
 
 /**
+ * Maximum bytes of archived snapshot content to return to the LLM.
+ * Caps memory use and token blowup; large snapshots are truncated with a
+ * clearly visible marker.
+ */
+export const MAX_SNAPSHOT_BYTES = 200_000;
+
+/**
+ * Truncate a snapshot body to MAX_SNAPSHOT_BYTES with a clear marker.
+ */
+export function capContent(body: string): string {
+    if (body.length <= MAX_SNAPSHOT_BYTES) {
+        return body;
+    }
+    return `${body.slice(0, MAX_SNAPSHOT_BYTES)}\n... [truncated: snapshot exceeded ${String(MAX_SNAPSHOT_BYTES)} bytes]`;
+}
+
+/**
  * Format a YYYYMMDDHHmmss timestamp to human-readable form.
  * Returns the input unchanged if it's not 14 characters.
  */
