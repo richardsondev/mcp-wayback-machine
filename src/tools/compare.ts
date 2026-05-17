@@ -1,12 +1,12 @@
 /**
- * Compare tool — diffs two archived snapshots using Wayback Changes.
+ * Compare tool ΓÇö diffs two archived snapshots using Wayback Changes.
  * Fetches raw content of both snapshots and provides a visual diff URL.
  */
 
 import * as z from "zod";
 import { CdxResponse } from "../schemas.ts";
 import { HttpError } from "../utils/http.ts";
-import { formatTimestamp } from "../utils/validation.ts";
+import { capContent, formatTimestamp } from "../utils/validation.ts";
 import type { ToolContext } from "./context.ts";
 
 export const CompareSnapshots = z.object({
@@ -80,8 +80,8 @@ export async function compareSnapshots(
                     url: snapshotBUrl,
                 },
                 changesUrl: `https://web.archive.org/web/changes/${encodeURIComponent(url)}`,
-                contentA,
-                contentB,
+                contentA: capContent(contentA),
+                contentB: capContent(contentB),
             };
         }
 

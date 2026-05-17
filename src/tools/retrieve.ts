@@ -1,11 +1,12 @@
 /**
- * Retrieve tool — resolves archived URLs and fetches snapshot content.
+ * Retrieve tool ΓÇö resolves archived URLs and fetches snapshot content.
  * Supports URL modifiers (id_, im_, js_, cs_) for different content views.
  */
 
 import * as z from "zod";
 import { AvailabilityResponse } from "../schemas.ts";
 import { HttpError } from "../utils/http.ts";
+import { capContent } from "../utils/validation.ts";
 
 import type { ToolContext } from "./context.ts";
 
@@ -78,7 +79,7 @@ export async function getArchivedUrl(
                 archivedUrl: snapshotUrl,
                 timestamp: ts,
                 available: true,
-                content: body,
+                content: capContent(body),
                 contentType,
             };
         }
@@ -101,7 +102,7 @@ export async function getArchivedUrl(
                     archivedUrl: directUrl,
                     timestamp,
                     available: false,
-                    content: body,
+                    content: capContent(body),
                     contentType,
                 };
             } catch {
